@@ -81,7 +81,7 @@ jobs:
           script: |
             const fs = require('fs');
             const plan = fs.readFileSync('infra/plan.txt', 'utf8');
-            const summary = (plan.match(/^(Plan:.*|No changes\..*)$/m) || ['(no summary line found)'])[0];
+            const summary = (plan.match(/^(Plan:.*|No changes\..*|Changes to Outputs:)$/m) || ['(no summary line found)'])[0];
             const body = [
               '### Terraform plan',
               `**${summary}**`,

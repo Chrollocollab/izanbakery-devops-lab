@@ -3,10 +3,6 @@ output "account_id" {
   value = data.aws_caller_identity.me.account_id
 }
 
-output "whoami" {
-  value = data.aws_caller_identity.me.arn
-}
-
 # Print the real ID AWS gives the VPC (vpc-0abc...), read back from state
 output "vpc_id" {
   value = module.network.vpc_id
