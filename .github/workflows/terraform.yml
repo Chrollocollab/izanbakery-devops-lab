@@ -3,9 +3,6 @@ name: Terraform
 # Only run when infra code (or this file) changes in a PR; app-only PRs skip it
 on:
   pull_request:
-    paths:
-      - 'infra/**'
-      - '.github/workflows/terraform.yml'
 
 # Default for every job: the token can only read code
 permissions:
