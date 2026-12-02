@@ -13,7 +13,7 @@ resource "cloudflare_dns_record" "tf_lab" {
   # The EC2's IP straight from the compute module: rebuild the server → record follows
   content = module.compute.public_ip
   # 1 = "Auto" TTL in Cloudflare
-  ttl = 1
+  ttl =          1
   # Grey cloud (DNS only): dig returns the real EC2 IP, and nothing listens on 80/443
   # on tf-web-1 yet, so proxying would only give Cloudflare 52x errors
   proxied = false
