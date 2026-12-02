@@ -32,3 +32,14 @@ variable "cloudflare_zone_id" {
   description = "Zone ID of izanbakery.com (Cloudflare dashboard → Overview → API)"
   type        = string
 }
+
+# The fleet. Add or remove a line here = add or remove a server
+variable "servers" {
+  description = "Servers to build, name => role (role becomes the Ansible group)"
+  type        = map(string)
+  default = {
+    "web-1"    = "web"
+    "web-2"    = "web"
+    "worker-1" = "worker"
+  }
+}

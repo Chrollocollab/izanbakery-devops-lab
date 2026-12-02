@@ -79,5 +79,6 @@ module "compute" {
   my_ip_cidr    = var.my_ip_cidr
   instance_type = var.instance_type
   key_name      = var.key_name
+  servers       = var.servers
 }
 

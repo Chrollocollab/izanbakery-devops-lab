@@ -54,8 +54,11 @@ data "aws_ami" "ubuntu" {
   }
 }
 
-# The server
-resource "aws_instance" "web" {
+# The servers: one aws_instance per entry in var.servers
+resource "aws_instance" "server" {
+  # Loop over the map. each.key = "web-1", each.value = "web"
+  for_each = var.servers
+
   ami                    = data.aws_ami.ubuntu.id
   instance_type          = var.instance_type
   subnet_id              = var.subnet_id
@@ -74,6 +77,9 @@ resource "aws_instance" "web" {
   }
 
   tags = {
-    Name = "${var.name_prefix}-web-1"
+    # tf-web-1, tf-web-2, tf-worker-1
+    Name = "${var.name_prefix}-${each.key}"
+    # Ansible will group hosts by this (web / worker)
+    Role = each.value
   }
 }

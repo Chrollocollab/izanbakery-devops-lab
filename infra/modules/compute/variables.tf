@@ -29,3 +29,7 @@ variable "key_name" {
   description = "Existing EC2 key pair name"
   type        = string
 }
+variable "servers" {
+  description = "Servers to create, name => role (e.g. web-1 = web)"
+  type        = map(string)
+}

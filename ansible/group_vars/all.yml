@@ -1,0 +1,7 @@
+# Ubuntu AMIs log in as "ubuntu"
+ansible_user: ubuntu
+# PRIVATE key whose public half is in the EC2 key pair "lab-key"
+ansible_ssh_private_key_file: ~/.ssh/lab-key
+# New server: save its host key automatically (no yes/no prompt x3).
+# Known server whose key CHANGED: still refuse (possible man-in-the-middle)
+ansible_ssh_common_args: "-o StrictHostKeyChecking=accept-new"
