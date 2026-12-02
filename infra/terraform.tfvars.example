@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars and fill in your own values (terraform.tfvars is git-ignored)
+# Your public IP: curl -s https://checkip.amazonaws.com  → add /32
+my_ip_cidr = "1.2.3.4/32"
+
+# Optional (defaults in variables.tf):
+# instance_type = "t4g.micro"
+# key_name      = "lab-key"

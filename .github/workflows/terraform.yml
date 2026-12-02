@@ -1,0 +1,97 @@
+name: Terraform
+
+# Only run when infra code (or this file) changes in a PR; app-only PRs skip it
+on:
+  pull_request:
+
+# Default for every job: the token can only read code
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    # Kill a stuck run instead of holding the state lock for hours
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # Lets the job ask GitHub for an OIDC token (the plan role trusts ":pull_request" tokens)
+      id-token: write
+      # Lets the job post the plan as a PR comment
+      pull-requests: write
+
+    # Every "run:" step starts inside infra/; "shell: bash" also turns on pipefail
+    defaults:
+      run:
+        working-directory: infra
+        shell: bash
+
+    env:
+      # Cloudflare provider reads this automatically (same as your "export" on the Mac)
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      # TF_VAR_<name> fills variable "<name>"; the name must match EXACTLY (lowercase here),
+      # even though the GitHub secret itself is stored as TF_VAR_MY_IP_CIDR
+      TF_VAR_my_ip_cidr: ${{ secrets.TF_VAR_MY_IP_CIDR }}
+      TF_VAR_cloudflare_zone_id: ${{ vars.CLOUDFLARE_ZONE_ID }}
+      # Shorter output, no "run terraform apply next" hints meant for humans
+      TF_IN_AUTOMATION: 'true'
+
+    steps:
+      # Copy the PR's code onto the runner
+      - uses: actions/checkout@v7
+
+      # Install the same Terraform version as your Mac; wrapper off = plain output
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+
+      # Swap the OIDC token for temporary AWS credentials of the PLAN role (read-only)
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: ap-southeast-2
+
+      # Fail if any .tf file isn't formatted (doesn't change files, only checks)
+      - name: Format check
+        run: terraform fmt -check -recursive
+
+      # Download providers (exact versions from the committed lock file) + connect to the S3 backend
+      - name: Init
+        run: terraform init -input=false
+
+      # Syntax and references, no AWS calls
+      - name: Validate
+        run: terraform validate -no-color
+
+      # The real check: compare code vs state vs AWS; wait up to 60 s if someone holds the lock.
+      # Save the plan to a file, then turn it into readable text for the comment
+      - name: Plan
+        run: |
+          terraform plan -input=false -no-color -lock-timeout=60s -out=tfplan
+          terraform show -no-color tfplan > plan.txt
+
+      # Post the plan text as a PR comment (GitHub comments max out at ~65k characters)
+      - name: Comment plan on PR
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const fs = require('fs');
+            const plan = fs.readFileSync('infra/plan.txt', 'utf8');
+            const summary = (plan.match(/^(Plan:.*|No changes\..*|Changes to Outputs:)$/m) || ['(no summary line found)'])[0];
+            const body = [
+              '### Terraform plan',
+              `**${summary}**`,
+              '<details><summary>Full plan</summary>',
+              '',
+              '```',
+              plan.slice(0, 60000),
+              '```',
+              '</details>',
+            ].join('\n');
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });
