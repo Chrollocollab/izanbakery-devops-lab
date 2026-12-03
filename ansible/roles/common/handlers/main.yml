@@ -1,0 +1,5 @@
+# notify: "Restart ssh" in this role's tasks triggers this (once, at the end of the play)
+- name: Restart ssh
+  ansible.builtin.service:
+    name: ssh
+    state: restarted
