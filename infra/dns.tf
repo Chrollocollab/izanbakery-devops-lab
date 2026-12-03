@@ -11,14 +11,14 @@ resource "cloudflare_dns_record" "tf_lab" {
   # A record = name → IPv4 address
   type = "A"
   # The EC2's IP straight from the compute module: rebuild the server → record follows
-  content = module.compute.public_ip
+  content = module.compute.servers["web-1"].public_ip
+  comment = "Managed by Terraform (project/infra)"
   # 1 = "Auto" TTL in Cloudflare
   ttl = 1
   # Grey cloud (DNS only): dig returns the real EC2 IP, and nothing listens on 80/443
   # on tf-web-1 yet, so proxying would only give Cloudflare 52x errors
   proxied = false
   # Shows in the dashboard so nobody edits it by hand
-  comment = "Managed by Terraform (modules/06-terraform/task-01-basics)"
 }
 
 output "tf_lab_fqdn" {

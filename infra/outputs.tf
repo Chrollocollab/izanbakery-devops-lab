@@ -14,6 +14,6 @@ output "subnet_id" {
 }
 
 # Print the public IP so you can SSH in (later: Ansible inventory in 07.1)
-output "web_public_ip" {
-  value = module.compute.public_ip
+output "servers" {
+  value = module.compute.servers
 }
