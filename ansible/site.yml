@@ -6,3 +6,10 @@
   roles:
     - common
     - docker
+# Only servers that run the app (a future db or monitoring server won't get it)
+- name: App files on web and worker servers
+  # "web:worker" = union of the two groups
+  hosts: web:worker
+  become: true
+  roles:
+    - app

@@ -1,0 +1,10 @@
+---
+# Collections this playbook needs (like composer.json "require")
+collections:
+  # authorized_key
+  - name: ansible.posix
+    # Allow 2.x updates, never a breaking 3.0 (same idea as ^2.2 in Composer)
+    version: ">=2.2.0,<3.0.0"
+  # ufw
+  - name: community.general
+    version: ">=14.0.0,<15.0.0"

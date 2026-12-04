@@ -1,0 +1,36 @@
+name: Ansible
+
+# Every PR, no "paths:" filter: a REQUIRED check must always run,
+# or PRs that don't touch ansible/ would wait forever (same lesson as terraform.yml in 6.5)
+on:
+  pull_request:
+
+# The token can only read code
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Every "run:" step starts inside ansible/ (where .ansible-lint and requirements.yml live)
+    defaults:
+      run:
+        working-directory: ansible
+
+    steps:
+      # Get the repo's code onto the runner
+      - uses: actions/checkout@v7
+
+      # Python for ansible-lint (it's a Python tool)
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      # Pin the same version as your Mac (26.11.1): same rules locally and in CI
+      - name: Install ansible-lint
+        run: pip install "ansible-lint==26.11.1"
+
+      # Installs the collections from requirements.yml, then lints on the production profile
+      - name: Lint playbook and roles
+        run: ansible-lint
