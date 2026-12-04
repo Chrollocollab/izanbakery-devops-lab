@@ -1,0 +1,41 @@
+# Self-contained: the deb822_repository module below needs this on the server.
+# (If someone uses the docker role WITHOUT common, it still works.)
+- name: Install Docker role prerequisites
+  ansible.builtin.apt:
+    name: python3-debian
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Add Docker apt repository
+  ansible.builtin.deb822_repository:
+    name: docker
+    types: deb
+    uris: https://download.docker.com/linux/ubuntu
+    suites: "{{ ansible_facts['distribution_release'] }}"
+    components: stable
+    signed_by: https://download.docker.com/linux/ubuntu/gpg
+
+- name: Install Docker Engine and Compose plugin
+  ansible.builtin.apt:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-buildx-plugin
+      - docker-compose-plugin
+    state: present
+    update_cache: true
+
+# After the install: the docker-ce package creates the docker group
+- name: Add deploy to the docker group
+  ansible.builtin.user:
+    name: deploy
+    groups: docker
+    append: true
+
+- name: Docker is running and enabled on boot
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: true

@@ -1,0 +1,19 @@
+# Same as: mkdir /opt/labapp && chown deploy:deploy && chmod 755
+- name: Create the app directory
+  # file module = make sure a path exists with this owner/mode
+  ansible.builtin.file:
+    path: "{{ app_dir }}"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0755"
+
+# Copies the repo's compose.yaml from YOUR MAC to the server
+- name: Copy compose.yaml
+  ansible.builtin.copy:
+    # playbook_dir = project/ansible, so ../compose.yaml = project/compose.yaml (the real one)
+    src: "{{ playbook_dir }}/../compose.yaml"
+    dest: "{{ app_dir }}/compose.yaml"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0644"

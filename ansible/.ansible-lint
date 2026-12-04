@@ -1,0 +1,5 @@
+---
+# Lint config. Its folder (ansible/) becomes the project root,
+# so requirements.yml next to it is found and installed before linting.
+# production = the strictest profile
+profile: production
