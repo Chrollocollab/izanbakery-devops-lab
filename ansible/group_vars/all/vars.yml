@@ -5,3 +5,10 @@ ansible_ssh_private_key_file: ~/.ssh/lab-key
 # New server: save its host key automatically (no yes/no prompt x3).
 # Known server whose key CHANGED: still refuse (possible man-in-the-middle)
 ansible_ssh_common_args: "-o StrictHostKeyChecking=accept-new"
+
+# Real names → vault_ names (grep-able here; the vault only shows ciphertext)
+app_key: "{{ vault_app_key }}"
+db_password: "{{ vault_db_password }}"
+# Your GitHub username (GHCR login user); not a secret
+ghcr_user: chrollocollab
+ghcr_token: "{{ vault_ghcr_token }}"
