@@ -1,2 +1,8 @@
 app_dir: /opt/labapp
 app_user: deploy
+
+# Image tag to run (same for app and web images)
+app_tag: latest
+# The data tier's private IP: first server in the [worker] group, from its gathered facts.
+# Evaluated at run time, so a rebuilt worker with a new IP is picked up automatically.
+app_data_host: "{{ hostvars[groups['worker'][0]]['ansible_facts']['default_ipv4']['address'] }}"

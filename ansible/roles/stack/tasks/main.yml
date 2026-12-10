@@ -1,0 +1,31 @@
+---
+# Same as "docker login --password-stdin" from 4.4: token via stdin, never on the command line
+- name: Log in to GHCR with the read-only token
+  ansible.builtin.command:
+    cmd: "docker login ghcr.io --username {{ ghcr_user }} --password-stdin"
+    stdin: "{{ ghcr_token }}"
+  # Logging in again changes nothing on the server's state that matters
+  changed_when: false
+  # Hide the token from output and logs
+  no_log: true
+
+# ONCE for the whole web group (first web host only), before the app takes traffic
+- name: Run database migrations once
+  ansible.builtin.command:
+    cmd: docker compose run --rm migrate
+    chdir: "{{ stack_dir }}"
+  register: stack_migrate
+  # Laravel prints "Nothing to migrate" when the schema is already current → report ok, not changed
+  changed_when: "'Nothing to migrate' not in stack_migrate.stdout"
+  run_once: true
+  when: "'web' in group_names"
+
+# docker compose up -d --wait, with idempotent reporting (changed only if containers changed)
+- name: Pull and start this tier's containers
+  community.docker.docker_compose_v2:
+    project_src: "{{ stack_dir }}"
+    # Pull only images that aren't on the server yet
+    pull: missing
+    # Wait until every healthcheck is green (like --wait)
+    wait: true
+    wait_timeout: 300

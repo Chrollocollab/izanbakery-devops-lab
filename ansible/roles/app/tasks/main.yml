@@ -17,3 +17,27 @@
     owner: "{{ app_user }}"
     group: "{{ app_user }}"
     mode: "0644"
+
+
+# Blade-style render: env.j2 + variables → a real .env on each server
+- name: Write .env from template
+  ansible.builtin.template:
+    # Looked up in roles/app/templates/ automatically
+    src: env.j2
+    dest: "{{ app_dir }}/.env"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    # Secrets inside: only deploy may read it (like 640/600 for .env in your module 01 notes)
+    mode: "0600"
+  # Never print this task's arguments or diff (they contain the decrypted secrets), even on failure
+  no_log: true
+
+
+# Per-tier override: compose.yaml + this file = the services for THIS server's group
+- name: Write the per-tier Compose override
+  ansible.builtin.template:
+    src: compose.override.yaml.j2
+    dest: "{{ app_dir }}/compose.override.yaml"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0644"

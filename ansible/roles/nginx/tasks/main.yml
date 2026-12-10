@@ -1,0 +1,37 @@
+---
+- name: Install Nginx
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+# Ubuntu's "Welcome to nginx" site would grab default_server on :80
+- name: Remove the default site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload nginx
+
+- name: Write the labapp site config
+  ansible.builtin.template:
+    src: labapp.conf.j2
+    dest: /etc/nginx/sites-available/labapp.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload nginx
+
+# Same as: ln -s sites-available/labapp.conf sites-enabled/
+- name: Enable the labapp site
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/labapp.conf
+    dest: /etc/nginx/sites-enabled/labapp.conf
+    state: link
+  notify: Reload nginx
+
+- name: Nginx is running and enabled on boot
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true
