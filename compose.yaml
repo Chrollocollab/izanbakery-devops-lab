@@ -105,7 +105,8 @@ services:
         condition: service_completed_successfully
     healthcheck:
       # the worker has no port, so test it can reach Redis
-      test: ["CMD", "php", "-r", "exit(@fsockopen('redis', 6379) ? 0 : 1);"]
+            # Test the host the app really uses, not a hardcoded name
+      test: ["CMD", "php", "-r", "exit(@fsockopen(getenv('REDIS_HOST'), 6379) ? 0 : 1);"]
       interval: 5s # check every 5 seconds
       timeout: 3s # each check fails if it takes longer than 3s
       retries: 5 # unhealthy after 5 failed checks in a row
