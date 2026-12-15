@@ -101,7 +101,7 @@ resource "aws_instance" "server" {
     Role = each.value
   }
 
-    # Don't replace running servers just because Canonical released a newer AMI.
+  # Don't replace running servers just because Canonical released a newer AMI.
   # New AMIs apply only to NEW servers (or a deliberate -replace), not on every apply.
   lifecycle {
     ignore_changes = [ami]
