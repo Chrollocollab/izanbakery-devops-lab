@@ -1,0 +1,10 @@
+global:
+  # Visit every target every 15 seconds
+  scrape_interval: 15s
+
+scrape_configs:
+  # The job name becomes the label job="prometheus" on every metric
+  - job_name: prometheus
+    static_configs:
+      # Prometheus's own /metrics page (/metrics is the default path)
+      - targets: ["localhost:9090"]
