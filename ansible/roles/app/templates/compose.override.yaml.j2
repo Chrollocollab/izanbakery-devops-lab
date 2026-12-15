@@ -1,0 +1,47 @@
+# {{ ansible_managed }}
+# Merged on top of compose.yaml automatically. One file per tier, rendered by Ansible.
+services:
+{% if 'web' in group_names %}
+  # ---- WEB TIER: app + nginx. The data tier lives on worker-1. ----
+  # Never start these here (no one activates the "never" profile)
+  db:
+    profiles: ["never"]
+  redis:
+    profiles: ["never"]
+  worker:
+    profiles: ["never"]
+  # Migrations are a deliberate deploy step (Ansible runs them ONCE), not part of "up"
+  migrate:
+    profiles: ["migrate"]
+    # The DB is remote (worker-1): don't try to start a local db first
+    depends_on: !reset []
+  # app no longer waits for migrate or a local db
+  app:
+    depends_on: !reset []
+{% endif %}
+{% if 'worker' in group_names %}
+  # ---- DATA TIER: postgres + redis + queue worker ----
+  app:
+    profiles: ["never"]
+  web:
+    profiles: ["never"]
+  migrate:
+    profiles: ["migrate"]
+    # The DB is remote (worker-1): don't try to start a local db first
+    depends_on: !reset []
+  # Replace worker's depends_on: no migrate container on this tier
+  worker:
+    depends_on: !override
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+  # Publish ONLY on this server's private IP (not 0.0.0.0): web-1/web-2 connect here.
+  # Docker bypasses ufw, so the SG self-rule is what really guards these ports.
+  db:
+    ports:
+      - "{{ ansible_facts['default_ipv4']['address'] }}:5432:5432"
+  redis:
+    ports:
+      - "{{ ansible_facts['default_ipv4']['address'] }}:6379:6379"
+{% endif %}

@@ -1,0 +1,3 @@
+---
+# Same folder the app role fills (role defaults aren't shared across plays, so it's repeated here)
+stack_dir: /opt/labapp

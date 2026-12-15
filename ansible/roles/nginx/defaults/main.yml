@@ -1,0 +1,5 @@
+---
+# Where the app container's Nginx listens (compose.yaml: 127.0.0.1:8080)
+nginx_upstream_port: 8080
+# Max upload size (cake photos)
+nginx_client_max_body_size: 10m

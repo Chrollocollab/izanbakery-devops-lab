@@ -13,3 +13,30 @@
   become: true
   roles:
     - app
+
+# Data tier: only the worker group
+- name: Data tier on worker servers
+  hosts: worker
+  become: true
+  roles:
+    - data
+
+# Data tier FIRST: the web tier's migrations need Postgres up
+- name: Start the data tier
+  hosts: worker
+  become: true
+  roles:
+    - stack
+
+- name: Start the web tier
+  hosts: web
+  become: true
+  roles:
+    - stack
+
+# Public entry point on the web tier only
+- name: Reverse proxy on web servers
+  hosts: web
+  become: true
+  roles:
+    - nginx

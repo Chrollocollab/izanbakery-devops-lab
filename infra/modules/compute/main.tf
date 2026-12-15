@@ -30,6 +30,24 @@ resource "aws_vpc_security_group_ingress_rule" "http" {
   to_port           = 80
 }
 
+# Postgres + Redis between OUR servers only.
+# Source = this same SG: any instance that has it may connect (IPs can change, membership doesn't)
+resource "aws_vpc_security_group_ingress_rule" "internal" {
+  # One rule per entry: each.key = name, each.value = port
+  for_each = {
+    postgres = 5432
+    redis    = 6379
+  }
+
+  security_group_id = aws_security_group.web.id
+  description       = "${each.key} from servers in this SG"
+  # Instead of cidr_ipv4: reference a security group (here: itself)
+  referenced_security_group_id = aws_security_group.web.id
+  ip_protocol                  = "tcp"
+  from_port                    = each.value
+  to_port                      = each.value
+}
+
 # All outbound (Terraform doesn't add it by default)
 resource "aws_vpc_security_group_egress_rule" "all_out" {
   security_group_id = aws_security_group.web.id
@@ -81,5 +99,11 @@ resource "aws_instance" "server" {
     Name = "${var.name_prefix}-${each.key}"
     # Ansible will group hosts by this (web / worker)
     Role = each.value
+  }
+
+  # Don't replace running servers just because Canonical released a newer AMI.
+  # New AMIs apply only to NEW servers (or a deliberate -replace), not on every apply.
+  lifecycle {
+    ignore_changes = [ami]
   }
 }

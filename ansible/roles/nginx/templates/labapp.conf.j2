@@ -1,0 +1,21 @@
+# {{ ansible_managed }}
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    # This server's own public IP (each web server gets its own value)
+    server_name {{ ansible_host }};
+
+    # Don't advertise the Nginx version (you set this on lab-web-1 in module 03)
+    server_tokens off;
+    client_max_body_size {{ nginx_client_max_body_size }};
+
+    location / {
+        # Forward everything to the app container, reachable only on localhost
+        proxy_pass http://127.0.0.1:{{ nginx_upstream_port }};
+        # Tell Laravel the real host and client (trusted proxies, module 05)
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}

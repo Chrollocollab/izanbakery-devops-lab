@@ -1,0 +1,14 @@
+---
+# Both handlers "listen" to the same notify name and run in this order:
+# 1) test the config; if it's broken the play stops HERE and the old config keeps serving
+- name: Test nginx config
+  ansible.builtin.command: nginx -t
+  changed_when: false
+  listen: Reload nginx
+
+# 2) reload = re-read the config with zero downtime (restart would drop connections)
+- name: Reload nginx service
+  ansible.builtin.service:
+    name: nginx
+    state: reloaded
+  listen: Reload nginx
