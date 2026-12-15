@@ -29,8 +29,13 @@ services:
     profiles: ["migrate"]
     # The DB is remote (worker-1): don't try to start a local db first
     depends_on: !reset []
-  # Replace worker's depends_on: no migrate container on this tier
+    # Replace worker's depends_on: no migrate container on this tier
   worker:
+    # Same Docker network as db and redis: use service names, not the private IP.
+    # "environment" wins over the values from env_file (.env)
+    environment:
+      DB_HOST: db
+      REDIS_HOST: redis
     depends_on: !override
       db:
         condition: service_healthy
