@@ -1,0 +1,6 @@
+---
+# Restart, so the container picks up the new prometheus.yml
+- name: Restart prometheus
+  community.docker.docker_compose_v2:
+    project_src: "{{ prometheus_dir }}"
+    state: restarted

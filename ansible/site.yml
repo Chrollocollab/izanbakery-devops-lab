@@ -41,3 +41,10 @@
   become: true
   roles:
     - nginx
+
+# Monitoring server: Prometheus in Compose
+- name: Monitoring server
+  hosts: monitor
+  become: true
+  roles:
+    - prometheus

@@ -1,0 +1,5 @@
+---
+# Where the monitoring stack lives on the server
+prometheus_dir: /opt/monitoring
+# Docker's default address range for container networks
+prometheus_docker_cidr: 172.16.0.0/12
