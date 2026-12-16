@@ -1,0 +1,3 @@
+---
+# Only servers in the lab subnet may read the metrics
+node_exporter_allowed_cidr: 10.20.1.0/24

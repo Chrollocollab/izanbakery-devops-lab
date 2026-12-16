@@ -1,0 +1,24 @@
+---
+# Ubuntu's own package: it includes the systemd service and gets apt security updates
+- name: Install node_exporter
+  ansible.builtin.apt:
+    name: prometheus-node-exporter
+    state: present
+    # Skip the optional extras (disk health scripts etc.)
+    install_recommends: false
+    update_cache: true
+    cache_valid_time: 3600
+
+# ufw denies incoming traffic by default, so open 9100 for the subnet only
+- name: Allow node_exporter from the VPC subnet only
+  community.general.ufw:
+    rule: allow
+    port: "9100"
+    proto: tcp
+    from_ip: "{{ node_exporter_allowed_cidr }}"
+
+- name: Node_exporter is running and enabled on boot
+  ansible.builtin.service:
+    name: prometheus-node-exporter
+    state: started
+    enabled: true

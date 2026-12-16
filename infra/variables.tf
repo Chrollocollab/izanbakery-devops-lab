@@ -38,8 +38,9 @@ variable "servers" {
   description = "Servers to build, name => role (role becomes the Ansible group)"
   type        = map(string)
   default = {
-    "web-1"    = "web"
-    "web-2"    = "web"
-    "worker-1" = "worker"
+    "web-1"     = "web"
+    "web-2"     = "web"
+    "worker-1"  = "worker"
+    "monitor-1" = "monitor"
   }
 }
