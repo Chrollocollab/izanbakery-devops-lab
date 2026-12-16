@@ -1,0 +1,5 @@
+---
+# Where the cAdvisor stack lives on the server
+cadvisor_dir: /opt/cadvisor
+# 8080 is already used by the app on the web servers
+cadvisor_port: 8081

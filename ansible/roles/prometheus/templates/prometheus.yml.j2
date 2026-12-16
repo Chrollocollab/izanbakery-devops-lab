@@ -18,3 +18,12 @@ scrape_configs:
           # Show "web-1" instead of an IP address
           instance: "{{ host }}"
 {% endfor %}
+
+  # cAdvisor on every server that runs app containers
+  - job_name: cadvisor
+    static_configs:
+{% for host in (groups['web'] + groups['worker']) | sort %}
+      - targets: ["{{ hostvars[host]['ansible_facts']['default_ipv4']['address'] }}:8081"]
+        labels:
+          instance: "{{ host }}"
+{% endfor %}

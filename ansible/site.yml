@@ -48,3 +48,10 @@
   become: true
   roles:
     - prometheus
+
+# Per-container metrics on every server that runs app containers
+- name: Container metrics
+  hosts: web:worker
+  become: true
+  roles:
+    - cadvisor

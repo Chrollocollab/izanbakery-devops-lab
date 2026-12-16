@@ -1,0 +1,32 @@
+# {{ ansible_managed }}
+name: cadvisor
+
+services:
+  cadvisor:
+    # Pinned version (since v0.53 the image lives on ghcr.io, not gcr.io)
+    image: ghcr.io/google/cadvisor:0.61.1
+    command:
+      # Measure every 15s instead of every second: saves CPU on a small server
+      - --housekeeping_interval=15s
+      # Only report Docker containers, not every system service
+      - --docker_only=true
+      # Don't copy every Docker label onto every metric: saves Prometheus memory
+      - --store_container_labels=false
+    ports:
+      # Private IP only. Docker skips ufw, so the AWS security group guards this port
+      - "{{ ansible_facts['default_ipv4']['address'] }}:{{ cadvisor_port }}:8080"
+    volumes:
+      # Read-only view of the host: this is where the numbers come from
+      - /:/rootfs:ro
+      # Docker and containerd sockets: turns container IDs into names
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+      - /dev/disk:/dev/disk:ro
+    # Required by cAdvisor's official setup to read kernel data
+    privileged: true
+    devices:
+      - /dev/kmsg
+    # Never let monitoring take the app's memory
+    mem_limit: 200m
+    restart: unless-stopped
