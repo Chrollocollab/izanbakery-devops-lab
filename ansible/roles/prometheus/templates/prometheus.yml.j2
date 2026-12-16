@@ -1,0 +1,29 @@
+# {{ ansible_managed }}
+global:
+  # Visit every target every 15 seconds
+  scrape_interval: 15s
+
+scrape_configs:
+  # Prometheus itself (localhost = its own container)
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # node_exporter on every server in the inventory
+  - job_name: node
+    static_configs:
+{% for host in groups['all'] | sort %}
+      - targets: ["{{ hostvars[host]['ansible_facts']['default_ipv4']['address'] }}:9100"]
+        labels:
+          # Show "web-1" instead of an IP address
+          instance: "{{ host }}"
+{% endfor %}
+
+  # cAdvisor on every server that runs app containers
+  - job_name: cadvisor
+    static_configs:
+{% for host in (groups['web'] + groups['worker']) | sort %}
+      - targets: ["{{ hostvars[host]['ansible_facts']['default_ipv4']['address'] }}:8081"]
+        labels:
+          instance: "{{ host }}"
+{% endfor %}

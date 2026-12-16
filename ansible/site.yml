@@ -6,6 +6,7 @@
   roles:
     - common
     - docker
+    - node_exporter
 # Only servers that run the app (a future db or monitoring server won't get it)
 - name: App files on web and worker servers
   # "web:worker" = union of the two groups
@@ -40,3 +41,17 @@
   become: true
   roles:
     - nginx
+
+# Monitoring server: Prometheus in Compose
+- name: Monitoring server
+  hosts: monitor
+  become: true
+  roles:
+    - prometheus
+
+# Per-container metrics on every server that runs app containers
+- name: Container metrics
+  hosts: web:worker
+  become: true
+  roles:
+    - cadvisor

@@ -1,0 +1,23 @@
+name: monitoring
+
+services:
+  prometheus:
+    # Pinned version, so an update never surprises you
+    image: prom/prometheus:v3.17.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      # Delete data older than 15 days, so the disk doesn't fill up
+      - --storage.tsdb.retention.time=15d
+    ports:
+      # Only your Mac can open it: Prometheus has no login by default
+      - "127.0.0.1:9090:9090"
+    volumes:
+      # Your config file, read-only inside the container
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      # Named volume: the data survives a container rebuild
+      - prometheus-data:/prometheus
+    restart: unless-stopped
+
+volumes:
+  prometheus-data:

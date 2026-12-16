@@ -35,8 +35,10 @@ resource "aws_vpc_security_group_ingress_rule" "http" {
 resource "aws_vpc_security_group_ingress_rule" "internal" {
   # One rule per entry: each.key = name, each.value = port
   for_each = {
-    postgres = 5432
-    redis    = 6379
+    postgres      = 5432
+    redis         = 6379
+    node_exporter = 9100
+    cadvisor      = 8081
   }
 
   security_group_id = aws_security_group.web.id

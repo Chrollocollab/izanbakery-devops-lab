@@ -1,0 +1,41 @@
+---
+- name: Create the monitoring directory
+  ansible.builtin.file:
+    path: "{{ prometheus_dir }}"
+    state: directory
+    owner: deploy
+    group: deploy
+    mode: "0755"
+
+# The same file you run on your Mac
+- name: Copy the monitoring compose file
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../monitoring/compose.yml"
+    dest: "{{ prometheus_dir }}/compose.yml"
+    owner: deploy
+    group: deploy
+    mode: "0644"
+
+# 0644: the container runs as an unprivileged user and must be able to read it
+- name: Write prometheus.yml from the inventory
+  ansible.builtin.template:
+    src: prometheus.yml.j2
+    dest: "{{ prometheus_dir }}/prometheus.yml"
+    owner: deploy
+    group: deploy
+    mode: "0644"
+  notify: Restart prometheus
+
+# Container -> its own host goes through ufw with a 172.x source address
+- name: Let the Prometheus container reach this server's node_exporter
+  community.general.ufw:
+    rule: allow
+    port: "9100"
+    proto: tcp
+    from_ip: "{{ prometheus_docker_cidr }}"
+
+- name: Start the monitoring stack
+  community.docker.docker_compose_v2:
+    project_src: "{{ prometheus_dir }}"
+    pull: missing
+    wait: true
