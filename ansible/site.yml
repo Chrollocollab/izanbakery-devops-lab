@@ -55,3 +55,10 @@
   become: true
   roles:
     - cadvisor
+
+# Status codes and response times from the Nginx log
+- name: Web request metrics
+  hosts: web
+  become: true
+  roles:
+    - nginxlog_exporter

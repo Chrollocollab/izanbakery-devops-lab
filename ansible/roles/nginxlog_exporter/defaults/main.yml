@@ -1,0 +1,4 @@
+---
+# Where the exporter lives on the server
+nginxlog_exporter_dir: /opt/nginxlog-exporter
+nginxlog_exporter_port: 4040

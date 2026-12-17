@@ -1,0 +1,26 @@
+---
+- name: Create the exporter directory
+  ansible.builtin.file:
+    path: "{{ nginxlog_exporter_dir }}"
+    state: directory
+    owner: deploy
+    group: deploy
+    mode: "0755"
+
+- name: Write the exporter config and compose file
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "{{ nginxlog_exporter_dir }}/{{ item }}"
+    owner: deploy
+    group: deploy
+    mode: "0644"
+  loop:
+    - config.yml
+    - compose.yml
+  notify: Restart nginxlog exporter
+
+- name: Start the exporter
+  community.docker.docker_compose_v2:
+    project_src: "{{ nginxlog_exporter_dir }}"
+    pull: missing
+    wait: true

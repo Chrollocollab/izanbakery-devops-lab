@@ -27,3 +27,35 @@ scrape_configs:
         labels:
           instance: "{{ host }}"
 {% endfor %}
+
+  # Ask blackbox to open each URL and report what it saw
+  - job_name: blackbox
+    metrics_path: /probe
+    params:
+      # Success = the page answers with a 2xx status
+      module: [http_2xx]
+    static_configs:
+      - targets:
+{% for url in prometheus_probe_urls %}
+          - {{ url }}
+{% endfor %}
+    relabel_configs:
+      # 1) The URL becomes ?target=... for blackbox
+      - source_labels: [__address__]
+        target_label: __param_target
+      # 2) Show the URL as the instance label
+      - source_labels: [__param_target]
+        target_label: instance
+      # 3) Send the scrape to blackbox, not to the website
+      - target_label: __address__
+        replacement: blackbox:9115
+
+
+  # Requests, status codes and response times from the Nginx log
+  - job_name: nginxlog
+    static_configs:
+{% for host in groups['web'] | sort %}
+      - targets: ["{{ hostvars[host]['ansible_facts']['default_ipv4']['address'] }}:4040"]
+        labels:
+          instance: "{{ host }}"
+{% endfor %}
