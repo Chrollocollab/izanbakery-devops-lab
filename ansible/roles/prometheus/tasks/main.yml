@@ -26,6 +26,29 @@
     mode: "0644"
   notify: Restart prometheus
 
+# copy, not template: the {{ }} in this file belong to Prometheus, not to Ansible
+- name: Copy the alert rules
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../monitoring/alerts.yml"
+    dest: "{{ prometheus_dir }}/alerts.yml"
+    owner: deploy
+    group: deploy
+    mode: "0644"
+  notify: Restart prometheus
+
+
+# Contains the bot token: only the container's user (65534 = nobody) may read it
+- name: Write the Alertmanager config
+  ansible.builtin.template:
+    src: alertmanager.yml.j2
+    dest: "{{ prometheus_dir }}/alertmanager.yml"
+    owner: "65534"
+    group: "65534"
+    mode: "0400"
+  # Never print the token in the output
+  no_log: true
+  notify: Restart prometheus
+
 # Container -> its own host goes through ufw with a 172.x source address
 - name: Let the Prometheus container reach this server's node_exporter
   community.general.ufw:

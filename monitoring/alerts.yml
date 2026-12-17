@@ -1,0 +1,39 @@
+groups:
+  - name: labapp
+    rules:
+      # A visitor can't open the site
+      - alert: SiteDown
+        expr: probe_success == 0
+        # Must stay true this long before it fires, so one slow check doesn't wake you
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.instance }} does not open for visitors"
+
+      # Prometheus can't reach a server or an exporter
+      - alert: TargetDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.job }} on {{ $labels.instance }} is unreachable"
+
+      # More than 80% of the main disk is used
+      - alert: DiskAlmostFull
+        expr: 100 * (1 - node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk on {{ $labels.instance }} is {{ $value | humanize }}% full"
+
+      # More than 5% of requests ended in a 5xx error
+      - alert: HighErrorRate
+        expr: 100 * sum by (instance) (rate(nginx_http_response_count_total{status=~"5.."}[5m])) / sum by (instance) (rate(nginx_http_response_count_total[5m])) > 5
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $value | humanize }}% of requests on {{ $labels.instance }} fail with a 5xx error"

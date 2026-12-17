@@ -15,6 +15,8 @@ services:
     volumes:
       # Your config file, read-only inside the container
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+            # The alert rules, also read-only
+      - ./alerts.yml:/etc/prometheus/alerts.yml:ro
       # Named volume: the data survives a container rebuild
       - prometheus-data:/prometheus
     restart: unless-stopped
@@ -24,5 +26,16 @@ services:
     image: prom/blackbox-exporter:v0.30.0
     restart: unless-stopped
 
+  # Sends the alerts to Telegram. No ports: only Prometheus talks to it
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    volumes:
+      # Contains the bot token: written by Ansible, never committed
+      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      # Remembers what was already sent, so a restart doesn't repeat it
+      - alertmanager-data:/alertmanager
+    restart: unless-stopped
+
 volumes:
+  alertmanager-data:
   prometheus-data:

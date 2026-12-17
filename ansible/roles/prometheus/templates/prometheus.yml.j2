@@ -3,6 +3,19 @@ global:
   # Visit every target every 15 seconds
   scrape_interval: 15s
 
+  # Check the alert rules every 15 seconds (the default is 1 minute)
+  evaluation_interval: 15s
+
+# The alert rules live in their own file
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+# Where to send alerts that are firing
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
 scrape_configs:
   # Prometheus itself (localhost = its own container)
   - job_name: prometheus
