@@ -1,0 +1,27 @@
+# {{ ansible_managed }}
+route:
+  # Everything goes to Telegram
+  receiver: telegram
+  # Alerts with the same name arrive as ONE message
+  group_by: [alertname]
+  # Wait 10s for related alerts before sending the first message
+  group_wait: 10s
+  # Wait at least 1 minute before sending an update about the same group
+  group_interval: 1m
+  # Still broken? Remind me every 4 hours
+  repeat_interval: 4h
+
+receivers:
+  - name: telegram
+    telegram_configs:
+      - bot_token: "{{ telegram_bot_token }}"
+        chat_id: {{ telegram_chat_id }}
+        # Also tell me when the problem is over
+        send_resolved: true
+        # Between raw and endraw, Ansible leaves the text alone: Alertmanager fills it in
+        message: |
+{% raw %}
+          {{ if eq .Status "firing" }}🔥 PROBLEM{{ else }}✅ FIXED{{ end }}: {{ .CommonLabels.alertname }}
+          {{ range .Alerts }}- {{ .Annotations.summary }}
+          {{ end }}
+{% endraw %}
