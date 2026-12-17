@@ -1,0 +1,6 @@
+---
+# Restart, so the container picks up the new config.yml
+- name: Restart nginxlog exporter
+  community.docker.docker_compose_v2:
+    project_src: "{{ nginxlog_exporter_dir }}"
+    state: restarted

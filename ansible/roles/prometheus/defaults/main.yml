@@ -3,3 +3,6 @@
 prometheus_dir: /opt/monitoring
 # Docker's default address range for container networks
 prometheus_docker_cidr: 172.16.0.0/12
+# Pages to check from the outside, the way a visitor opens them
+prometheus_probe_urls:
+  - http://tf-lab.izanbakery.com/up

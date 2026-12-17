@@ -18,6 +18,11 @@ services:
       # Named volume: the data survives a container rebuild
       - prometheus-data:/prometheus
     restart: unless-stopped
+  # Opens web pages for Prometheus and reports the result.
+  # No ports: only Prometheus talks to it, over the Compose network
+  blackbox:
+    image: prom/blackbox-exporter:v0.30.0
+    restart: unless-stopped
 
 volumes:
   prometheus-data:

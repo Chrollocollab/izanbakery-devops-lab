@@ -1,0 +1,18 @@
+# {{ ansible_managed }}
+name: nginxlog-exporter
+
+services:
+  exporter:
+    image: quay.io/martinhelmich/prometheus-nginxlog-exporter:v1.11.0
+    command: ["-config-file", "/etc/exporter/config.yml"]
+    # Unprivileged user + group 4 (adm), the group allowed to read Nginx logs
+    user: "65532:4"
+    ports:
+      # Private IP only. Docker skips ufw, so the AWS security group guards this port
+      - "{{ ansible_facts['default_ipv4']['address'] }}:{{ nginxlog_exporter_port }}:4040"
+    volumes:
+      - ./config.yml:/etc/exporter/config.yml:ro
+      # The whole folder, so it still finds the file after the daily log rotation
+      - /var/log/nginx:/var/log/nginx:ro
+    mem_limit: 64m
+    restart: unless-stopped
