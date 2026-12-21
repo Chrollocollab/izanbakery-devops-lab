@@ -16,3 +16,6 @@ ghcr_token: "{{ vault_ghcr_token }}"
 # Telegram bot that delivers the alerts
 telegram_bot_token: "{{ vault_telegram_bot_token }}"
 telegram_chat_id: "{{ vault_telegram_chat_id }}"
+
+# Login for the Grafana "admin" user
+grafana_admin_password: "{{ vault_grafana_admin_password }}"

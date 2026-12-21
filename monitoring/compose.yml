@@ -36,6 +36,26 @@ services:
       - alertmanager-data:/alertmanager
     restart: unless-stopped
 
+  # Draws the dashboards
+  grafana:
+    image: grafana/grafana:13.4.0
+    environment:
+      # Read the admin password from a file, so "docker inspect" doesn't show it
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin_password
+    ports:
+      # Localhost only: you reach it through the SSH tunnel
+      - "127.0.0.1:3000:3000"
+    volumes:
+      # Written by Ansible, never committed
+      - ./grafana-admin-password:/run/secrets/grafana_admin_password:ro
+      # Connects Grafana to Prometheus at startup
+      - ./grafana-datasource.yml:/etc/grafana/provisioning/datasources/prometheus.yml:ro
+      - grafana-data:/var/lib/grafana
+    # Leave memory for Prometheus
+    mem_limit: 512m
+    restart: unless-stopped
+
 volumes:
   alertmanager-data:
+  grafana-data:
   prometheus-data:

@@ -49,6 +49,25 @@
   no_log: true
   notify: Restart prometheus
 
+- name: Copy the Grafana data source
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../monitoring/grafana-datasource.yml"
+    dest: "{{ prometheus_dir }}/grafana-datasource.yml"
+    owner: deploy
+    group: deploy
+    mode: "0644"
+  notify: Restart prometheus
+
+# Only Grafana's user (472) may read the password
+- name: Write the Grafana admin password
+  ansible.builtin.copy:
+    content: "{{ grafana_admin_password }}"
+    dest: "{{ prometheus_dir }}/grafana-admin-password"
+    owner: "472"
+    group: "0"
+    mode: "0400"
+  no_log: true
+  notify: Restart prometheus
 # Container -> its own host goes through ufw with a 172.x source address
 - name: Let the Prometheus container reach this server's node_exporter
   community.general.ufw:
