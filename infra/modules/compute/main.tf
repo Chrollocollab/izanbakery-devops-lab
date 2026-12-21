@@ -81,13 +81,13 @@ resource "aws_instance" "server" {
   for_each = var.servers
 
   ami                    = data.aws_ami.ubuntu.id
-  instance_type          = var.instance_type
+  instance_type          = each.value == "monitor" ? "t4g.small" : var.instance_type
   subnet_id              = var.subnet_id
   vpc_security_group_ids = [aws_security_group.web.id]
   key_name               = var.key_name
 
   root_block_device {
-    volume_size = 8
+    volume_size = each.value == "monitor" ? 16 : 8
     volume_type = "gp3"
     encrypted   = true
   }

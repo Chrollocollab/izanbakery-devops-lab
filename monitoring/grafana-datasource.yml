@@ -1,0 +1,17 @@
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    # A fixed ID, so dashboards can always find this data source
+    uid: prometheus
+    type: prometheus
+    # The Grafana server fetches the data, not your browser
+    access: proxy
+    # Service name + port on the Compose network
+    url: http://prometheus:9090
+    isDefault: true
+    # Can only be changed here in code, not by clicking
+    editable: false
+    jsonData:
+      # Same as scrape_interval in prometheus.yml
+      timeInterval: 15s
