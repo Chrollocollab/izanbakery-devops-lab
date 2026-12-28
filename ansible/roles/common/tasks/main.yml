@@ -64,3 +64,57 @@
     state: enabled
     policy: deny
     direction: incoming
+
+
+# ---- Swap: 1 GB of disk as emergency memory (servers have ~180 MB free, no swap) ----
+# Read-only check: is /swapfile already in use?
+# check_mode: false = also run during --check, so the "when" below has data
+- name: Check active swap
+  ansible.builtin.command: swapon --show=NAME --noheadings
+  register: common_swap_active
+  changed_when: false
+  check_mode: false
+
+# Only when /swapfile isn't active yet. Skipped in --check, because commands don't run there
+- name: Create and enable the swap file
+  when: "'/swapfile' not in common_swap_active.stdout and not ansible_check_mode"
+  block:
+    # Reserve 1 GB on disk; "creates" = skip if the file already exists
+    - name: Allocate the swap file
+      ansible.builtin.command: fallocate -l 1G /swapfile
+      args:
+        creates: /swapfile
+
+    # Only root may read it: swap can hold copies of secrets from memory
+    - name: Restrict swap file permissions
+      ansible.builtin.file:
+        path: /swapfile
+        owner: root
+        group: root
+        mode: "0600"
+
+    # Format the file as swap space
+    - name: Format the swap file
+      ansible.builtin.command: mkswap /swapfile
+      changed_when: true
+
+    # Start using it now (no reboot needed)
+    - name: Turn on the swap file
+      ansible.builtin.command: swapon /swapfile
+      changed_when: true
+
+# Turn it on again after every reboot
+- name: Add the swap file to fstab
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    line: "/swapfile none swap sw 0 0"
+    state: present
+
+# 10 = use swap only when RAM is almost full (default 60 swaps much earlier)
+- name: Prefer RAM over swap
+  ansible.posix.sysctl:
+    name: vm.swappiness
+    value: "10"
+    sysctl_file: /etc/sysctl.d/99-swappiness.conf
+    state: present
+    reload: true
