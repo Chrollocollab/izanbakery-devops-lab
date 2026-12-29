@@ -1,0 +1,28 @@
+# {{ ansible_managed }}
+name: alloy
+
+services:
+  alloy:
+    image: grafana/alloy:v1.23.0
+    command:
+      - run
+      - /etc/alloy/config.alloy
+      # Remembers how far each log was read, so a restart doesn't send lines twice
+      - --storage.path=/var/lib/alloy/data
+    environment:
+      # Ask Go's garbage collector to stay under ~100 MB, before Docker's hard limit
+      GOMEMLIMIT: 100MiB
+    volumes:
+      - ./config.alloy:/etc/alloy/config.alloy:ro
+      # Lets Alloy list containers and read their output.
+      # Even read-only, the Docker socket = root on this server: only trusted images get it
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # The whole folder, so it still finds the files after the daily log rotation
+      - /var/log/nginx:/var/log/nginx:ro
+      - alloy-data:/var/lib/alloy/data
+    # Decision A2: at most 128 MB; if Alloy needs more, Docker kills only Alloy
+    mem_limit: 128m
+    restart: unless-stopped
+
+volumes:
+  alloy-data:

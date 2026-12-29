@@ -49,6 +49,16 @@
   no_log: true
   notify: Restart prometheus
 
+# The Loki config: no secrets, so a plain copy
+- name: Copy the Loki config
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../monitoring/loki.yml"
+    dest: "{{ prometheus_dir }}/loki.yml"
+    owner: deploy
+    group: deploy
+    mode: "0644"
+  notify: Restart prometheus
+
 - name: Copy the Grafana data source
   ansible.builtin.copy:
     src: "{{ playbook_dir }}/../monitoring/grafana-datasource.yml"

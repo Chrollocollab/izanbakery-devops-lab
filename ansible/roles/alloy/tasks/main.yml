@@ -1,0 +1,27 @@
+---
+- name: Create the Alloy directory
+  ansible.builtin.file:
+    path: "{{ alloy_dir }}"
+    state: directory
+    owner: deploy
+    group: deploy
+    mode: "0755"
+
+# config.alloy needs monitor-1's private IP and this server's name, so both are templates
+- name: Write the Alloy config and compose file
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "{{ alloy_dir }}/{{ item }}"
+    owner: deploy
+    group: deploy
+    mode: "0644"
+  loop:
+    - config.alloy
+    - compose.yml
+  notify: Restart alloy
+
+- name: Start Alloy
+  community.docker.docker_compose_v2:
+    project_src: "{{ alloy_dir }}"
+    pull: missing
+    wait: true

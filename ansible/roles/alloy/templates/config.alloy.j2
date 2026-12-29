@@ -1,0 +1,53 @@
+// {{ ansible_managed }}
+
+// ---- 1. Output of the Docker containers on this server (Laravel logs to stderr) ----
+
+// Ask Docker which containers are running
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+// Docker names start with "/" ("/labapp-app-1"): keep the name without it, as label "container"
+discovery.relabel "containers" {
+  targets = []
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+}
+
+// Read each container's output and pass it on
+loki.source.docker "containers" {
+  host          = "unix:///var/run/docker.sock"
+  targets       = discovery.docker.containers.targets
+  labels        = {"source" = "docker"}
+  relabel_rules = discovery.relabel.containers.rules
+  forward_to    = [loki.write.monitor.receiver]
+}
+
+// ---- 2. Nginx log files on the host (web servers; on worker-1 nothing matches) ----
+
+// *.log = labapp.log, access.log, error.log (not the rotated .log.1 files)
+local.file_match "nginx" {
+  path_targets = [{"__path__" = "/var/log/nginx/*.log", "source" = "nginx"}]
+}
+
+loki.source.file "nginx" {
+  targets    = local.file_match.nginx.targets
+  // First start: begin at the end of each file, not 12 days back
+  tail_from_end = true
+  forward_to    = [loki.write.monitor.receiver]
+}
+
+// ---- 3. Send everything to Loki on monitor-1 (private IP; the SG allows 3100 from our servers) ----
+
+loki.write "monitor" {
+  endpoint {
+    url = "http://{{ hostvars[groups['monitor'][0]]['ansible_facts']['default_ipv4']['address'] }}:3100/loki/api/v1/push"
+  }
+
+  // Every line gets this server's name, like "instance" in Prometheus
+  external_labels = {"host" = "{{ inventory_hostname }}"}
+}

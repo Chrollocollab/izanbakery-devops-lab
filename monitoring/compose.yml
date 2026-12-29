@@ -55,7 +55,25 @@ services:
     mem_limit: 512m
     restart: unless-stopped
 
+    # Stores the logs that Alloy sends from the other servers
+  loki:
+    image: grafana/loki:3.7.11
+    command:
+      - -config.file=/etc/loki/loki.yml
+    ports:
+      # All interfaces: Alloy on the other servers pushes here.
+      # Docker skips ufw, so the security group is what keeps the internet out
+      - "3100:3100"
+    volumes:
+      - ./loki.yml:/etc/loki/loki.yml:ro
+      # Named volume: the logs survive a container rebuild
+      - loki-data:/loki
+    # Leave memory for Prometheus and Grafana
+    mem_limit: 384m
+    restart: unless-stopped
+
 volumes:
   alertmanager-data:
   grafana-data:
+  loki-data:
   prometheus-data:
