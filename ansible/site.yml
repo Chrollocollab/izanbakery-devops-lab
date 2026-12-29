@@ -62,3 +62,10 @@
   become: true
   roles:
     - nginxlog_exporter
+
+# Container and Nginx logs to Loki on monitor-1
+- name: Log shipping
+  hosts: web:worker
+  become: true
+  roles:
+    - alloy

@@ -40,6 +40,7 @@ resource "aws_vpc_security_group_ingress_rule" "internal" {
     node_exporter = 9100
     cadvisor      = 8081
     nginxlog      = 4040
+    loki          = 3100
   }
 
   security_group_id = aws_security_group.web.id
