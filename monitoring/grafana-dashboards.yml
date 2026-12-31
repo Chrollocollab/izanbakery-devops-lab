@@ -1,0 +1,16 @@
+# Dashboard provider: Grafana loads every .json file in "path" at startup
+apiVersion: 1
+
+providers:
+  - name: lab-dashboards
+    # "" = the General folder, where both dashboards are now (so links don't change)
+    folder: ""
+    type: file
+    # The JSON in Git is the source of truth: the UI can't save over it or delete it
+    allowUiUpdates: false
+    disableDeletion: true
+    # Re-read the folder every 30 s: a new JSON from Ansible shows up without a restart
+    updateIntervalSeconds: 30
+    options:
+      # Where compose.yml mounts the dashboards folder inside the container
+      path: /etc/grafana/dashboards

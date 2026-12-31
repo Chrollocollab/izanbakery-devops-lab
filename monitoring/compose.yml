@@ -51,6 +51,9 @@ services:
       # Connects Grafana to Prometheus at startup
       - ./grafana-datasource.yml:/etc/grafana/provisioning/datasources/prometheus.yml:ro
       - grafana-data:/var/lib/grafana
+      # Dashboard provider (where to find dashboards) + the dashboard JSON files themselves
+      - ./grafana-dashboards.yml:/etc/grafana/provisioning/dashboards/lab.yml:ro
+      - ./dashboards:/etc/grafana/dashboards:ro
     # Leave memory for Prometheus
     mem_limit: 512m
     restart: unless-stopped

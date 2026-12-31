@@ -68,6 +68,28 @@
     mode: "0644"
   notify: Restart prometheus
 
+# Changing the provider needs a restart, like the data source file
+- name: Copy the Grafana dashboard provider
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../monitoring/grafana-dashboards.yml"
+    dest: "{{ prometheus_dir }}/grafana-dashboards.yml"
+    owner: deploy
+    group: deploy
+    mode: "0644"
+  notify: Restart prometheus
+
+# Trailing "/" on src = copy the folder's CONTENTS into dest (creates dest if missing).
+# No notify: the provider re-reads this folder every 30 s, so new JSON needs no restart
+- name: Copy the Grafana dashboards
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../monitoring/dashboards/"
+    dest: "{{ prometheus_dir }}/dashboards/"
+    owner: deploy
+    group: deploy
+    mode: "0644"
+    directory_mode: "0755"
+
+
 # Only Grafana's user (472) may read the password
 - name: Write the Grafana admin password
   ansible.builtin.copy:
